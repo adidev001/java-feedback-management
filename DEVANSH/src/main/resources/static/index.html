@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Feedback Management System</title>
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #eef2f3;
+            padding: 20px;
+        }
+        h1 { color: #2c3e50; }
+        input, textarea {
+            padding: 8px;
+            margin: 5px;
+            width: 220px;
+        }
+        button {
+            padding: 8px 15px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        table {
+            margin-top: 20px;
+            width: 90%;
+            border-collapse: collapse;
+            background: white;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Feedback Management System</h1>
+
+<h3>Add Feedback</h3>
+<input type="number" id="id" placeholder="Feedback ID"><br>
+<input type="text" id="userName" placeholder="User Name"><br>
+<textarea id="message" placeholder="Feedback Message"></textarea><br>
+<button onclick="addFeedback()">Add Feedback</button>
+
+<h3>Delete Feedback</h3>
+<input type="number" id="deleteId" placeholder="Feedback ID">
+<button onclick="deleteFeedback()">Delete</button>
+
+<h3>All Feedbacks</h3>
+<button onclick="getFeedbacks()">Refresh</button>
+
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>User Name</th>
+        <th>Message</th>
+    </tr>
+    </thead>
+    <tbody id="feedbackTable"></tbody>
+</table>
+
+<script>
+    const baseUrl = "http://localhost:8081/feedbacks";
+
+    function addFeedback() {
+        const feedback = {
+            id: document.getElementById("id").value,
+            userName: document.getElementById("userName").value,
+            message: document.getElementById("message").value
+        };
+
+        fetch(baseUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(feedback)
+        })
+        .then(res => res.text())
+        .then(msg => {
+            alert(msg);
+            getFeedbacks();
+        });
+    }
+
+    function getFeedbacks() {
+        fetch(baseUrl)
+        .then(res => res.json())
+        .then(data => {
+            const table = document.getElementById("feedbackTable");
+            table.innerHTML = "";
+            data.forEach(f => {
+                table.innerHTML += `
+                    <tr>
+                        <td>${f.id}</td>
+                        <td>${f.userName}</td>
+                        <td>${f.message}</td>
+                    </tr>
+                `;
+            });
+        });
+    }
+
+    function deleteFeedback() {
+        const id = document.getElementById("deleteId").value;
+
+        fetch(`${baseUrl}/${id}`, { method: "DELETE" })
+        .then(res => res.text())
+        .then(msg => {
+            alert(msg);
+            getFeedbacks();
+        });
+    }
+</script>
+
+</body>
+</html>
